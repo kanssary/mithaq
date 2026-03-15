@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<!-- ═══ PWA & iOS META TAGS ═══ -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ميثاق الوارث">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d0f14">
+<meta name="description" content="لوحة المحاسبة الذاتية للإنسان الناجح">
+
+<!-- Apple Touch Icons -->
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+
+<title>ميثاق الوارث</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+
+<style>
+/* ── CSS VARIABLES ── */
+:root {
+  --gold: #c9a84c;
+  --gold-light: #e8c97a;
+  --gold-dim: #7a6030;
+  --bg-deep: #0d0f14;
+  --bg-panel: #13161e;
+  --bg-card: #1a1e2a;
+  --bg-hover: #222839;
+  --border: #2a3050;
+  --text: #e8e4d8;
+  --text-dim: #7a7d8a;
+  --text-muted: #4a4d5a;
+  --green: #4caf82;
+  --red: #c94c5a;
+  --blue: #4c82c9;
+  --purple: #8c4cc9;
+  --orange: #c97a4c;
+  --teal: #4cc9b8;
+  --radius: 14px;
+  --shadow: 0 4px 30px rgba(0,0,0,0.5);
+
+  /* iOS Safe Areas */
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+
+  /* Tab bar height + safe area */
+  --tabbar-h: 60px;
+  --total-bottom: calc(var(--tabbar-h) + var(--sab));
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: 'Cairo', sans-serif;
+  background: var(--bg-deep);
+  color: var(--text);
+  height: 100%;
+  overflow: hidden; /* Prevent body scroll — pages scroll individually */
+  -webkit-font-smoothing: antialiased;
+  touch-action: manipulation;
+}
+
+/* ── APP SHELL ── */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh; /* dynamic viewport height for iOS */
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── TOP BAR ── */
+.top-bar {
+  background: rgba(13,15,20,0.92);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding-top: var(--sat);
+  padding-left: calc(16px + var(--sal));
+  padding-right: calc(16px + var(--sar));
+  padding-bottom: 0;
+  z-index: 200;
+  flex-shrink: 0;
+}
+.top-bar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+}
+.top-bar-title {
+  display: flex; align-items: center; gap: 10px;
+}
+.top-bar-title .logo-star {
+  font-size: 18px; color: var(--gold);
+  animation: spinSlow 20s linear infinite;
+  display: inline-block;
+}
+@keyframes spinSlow { to { transform: rotate(360deg); } }
+.top-bar-title h1 {
+  font-family: 'Amiri', serif;
+  font-size: 18px;
+  color: var(--gold);
+  line-height: 1;
+}
+.top-bar-right {
+  display: flex; align-items: center; gap: 8px;
+}
+.score-badge {
+  background: linear-gradient(135deg, rgba(201,168,76,0.2), rgba(201,168,76,0.08));
+  border: 1px solid var(--gold-dim);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold);
+}
+.date-badge {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+/* ── CONTENT AREA ── */
+.content-wrap {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: none;
+  padding-bottom: var(--total-bottom);
+}
+
+/* ── PAGE ── */
+.page {
+  display: none;
+  padding: 16px;
+  padding-left: calc(16px + var(--sal));
+  padding-right: calc(16px + var(--sar));
+  animation: fadeUp 0.25s ease;
+  min-height: 100%;
+}
+.page.active { display: block; }
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(12px); }
+  to   { opacity:1; transform:none; }
+}
+
+/* ── BOTTOM TAB BAR ── */
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0; right: 0;
+  height: calc(var(--tabbar-h) + var(--sab));
+  background: rgba(13,15,20,0.95);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  padding-top: 4px;
+  padding-bottom: var(--sab);
+  z-index: 300;
+}
+.tab-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 4px 4px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: all 0.2s;
+  border: none;
+  background: none;
+  min-height: 44px; /* iOS touch target */
+}
+.tab-btn .tab-icon {
+  font-size: 22px;
+  line-height: 1;
+  transition: transform 0.2s;
+}
+.tab-btn .tab-label {
+  font-family: 'Cairo', sans-serif;
+  font-size: 10px;
+  color: var(--text-muted);
+  transition: color 0.2s;
+  white-space: nowrap;
+}
+.tab-btn.active .tab-icon { transform: scale(1.1); }
+.tab-btn.active .tab-label { color: var(--gold); }
+
+/* Tab glow on active */
+.tab-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  width: 30px; height: 2px;
+  background: var(--gold);
+  border-radius: 2px;
+  margin-bottom: 2px;
+}
+.tab-btn { position: relative; }
+
+/* More menu */
+.more-panel {
+  position: fixed;
+  bottom: calc(var(--tabbar-h) + var(--sab) + 8px);
+  left: calc(16px + var(--sal));
+  right: calc(16px + var(--sar));
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 12px;
+  z-index: 250;
+  display: none;
+  box-shadow: 0 -8px 40px rgba(0,0,0,0.6);
+  animation: slideUp 0.25s ease;
+}
+.more-panel.open { display: block; }
+@keyframes slideUp {
+  from { opacity:0; transform:translateY(20px); }
+  to   { opacity:1; transform:none; }
+}
+.more-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+.more-btn {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 5px; padding: 12px 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  font-size: 12px; color: var(--text-dim);
+  font-family: 'Cairo', sans-serif;
+  transition: all 0.2s;
+}
+.more-btn:active { background: var(--bg-hover); transform: scale(0.95); }
+.more-btn .mb-icon { font-size: 22px; }
+.more-overlay {
+  position: fixed; inset: 0; z-index: 240; display: none;
+}
+.more-overlay.open { display: block; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-title .icon { font-size: 16px; }
+
+/* ── KPI ROW ── */
+.kpi-scroll {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -16px;
+  padding: 0 16px 4px;
+  scrollbar-width: none;
+}
+.kpi-scroll::-webkit-scrollbar { display: none; }
+.kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  min-width: 120px;
+  flex-shrink: 0;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.kpi-icon { font-size: 20px; }
+.kpi-val { font-size: 22px; font-weight: 900; color: var(--text); line-height: 1; }
+.kpi-label { font-size: 10px; color: var(--text-dim); }
+.kpi-trend { font-size: 10px; }
+.kpi-trend.up { color: var(--green); }
+.kpi-trend.down { color: var(--red); }
+.kpi-trend.neutral { color: var(--text-dim); }
+
+/* ── PAGE HEADER ── */
+.page-head {
+  margin-bottom: 16px;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+}
+.page-head h2 {
+  font-family: 'Amiri', serif;
+  font-size: 24px;
+  color: var(--gold);
+  line-height: 1.3;
+}
+.page-head p { font-size: 12px; color: var(--text-dim); margin-top: 3px; }
+
+/* ── INPUTS ── */
+input[type="number"], input[type="text"], input[type="date"],
+select, textarea {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  padding: 12px 14px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 15px; /* prevent iOS auto-zoom (must be ≥16 actually) */
+  font-size: max(16px, 13px);
+  width: 100%;
+  transition: border-color 0.2s;
+  outline: none;
+  -webkit-appearance: none;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--gold-dim);
+  box-shadow: 0 0 0 3px rgba(201,168,76,0.12);
+}
+textarea { resize: none; min-height: 80px; }
+label { font-size: 12px; color: var(--text-dim); display: block; margin-bottom: 6px; }
+.form-group { margin-bottom: 14px; }
+
+/* ── BUTTONS ── */
+.btn {
+  padding: 13px 20px;
+  border-radius: 12px;
+  border: none;
+  font-family: 'Cairo', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: all 0.15s;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 48px; /* iOS touch target */
+  touch-action: manipulation;
+}
+.btn:active { transform: scale(0.96); }
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+  color: #0d0f14;
+}
+.btn-gold:active { background: linear-gradient(135deg, var(--gold-light), var(--gold)); }
+.btn-outline {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+.btn-sm { padding: 9px 16px; font-size: 13px; min-height: 40px; }
+.btn-danger { background: rgba(201,76,90,0.15); border: 1px solid var(--red); color: var(--red); }
+.btn-green { background: rgba(76,175,130,0.15); border: 1px solid var(--green); color: var(--green); }
+.w-full { width: 100%; }
+
+/* ── PROGRESS ── */
+.progress-wrap { background: var(--bg-panel); border-radius: 100px; height: 7px; overflow: hidden; }
+.progress-fill {
+  height: 100%; border-radius: 100px;
+  transition: width 0.6s cubic-bezier(.4,0,.2,1);
+  background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+}
+.progress-fill.green { background: linear-gradient(90deg, #2d7a5a, var(--green)); }
+.progress-fill.blue  { background: linear-gradient(90deg, #2d507a, var(--blue)); }
+.progress-fill.red   { background: linear-gradient(90deg, #7a2d35, var(--red)); }
+
+/* ── CHECKLIST ── */
+.checklist { display: flex; flex-direction: column; gap: 8px; }
+.check-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 14px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 13px;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 48px;
+  touch-action: manipulation;
+}
+.check-item:active { transform: scale(0.98); background: var(--bg-hover); }
+.check-item.done { border-color: var(--green); background: rgba(76,175,130,0.07); }
+.check-item.done .check-label { color: var(--text-dim); text-decoration: line-through; }
+.check-box {
+  width: 22px; height: 22px;
+  border: 2px solid var(--border);
+  border-radius: 6px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; transition: all 0.2s;
+}
+.check-item.done .check-box { background: var(--green); border-color: var(--green); }
+.check-label { flex: 1; line-height: 1.4; }
+.check-points { font-size: 11px; color: var(--gold-dim); }
+
+/* ── MUHASABA RATING ── */
+.muhasaba-q {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.q-num { font-size: 10px; color: var(--gold-dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+.q-text { font-family: 'Amiri', serif; font-size: 16px; color: var(--text); margin-bottom: 12px; line-height: 1.6; }
+.rating-row { display: flex; gap: 6px; }
+.rating-btn {
+  flex: 1; padding: 10px 4px;
+  border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--text-dim);
+  font-size: 11px; cursor: pointer;
+  transition: all 0.15s; text-align: center;
+  font-family: 'Cairo', sans-serif;
+  min-height: 44px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.rating-btn:active { transform: scale(0.93); }
+.rating-btn.sel-1 { background: rgba(201,76,90,0.2); border-color: var(--red); color: var(--red); }
+.rating-btn.sel-2 { background: rgba(201,122,76,0.2); border-color: var(--orange); color: var(--orange); }
+.rating-btn.sel-3 { background: rgba(201,168,76,0.2); border-color: var(--gold); color: var(--gold); }
+.rating-btn.sel-4 { background: rgba(76,175,130,0.2); border-color: var(--green); color: var(--green); }
+.rating-btn.sel-5 { background: rgba(76,200,130,0.3); border-color: #2fff90; color: #2fff90; }
+
+/* ── SEGMENT CONTROL (iOS style) ── */
+.segment {
+  display: flex; background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 3px; gap: 3px;
+  margin-bottom: 14px;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.segment::-webkit-scrollbar { display: none; }
+.seg-btn {
+  flex: 1; min-width: fit-content;
+  padding: 8px 12px;
+  border-radius: 8px; border: none;
+  font-family: 'Cairo', sans-serif;
+  font-size: 12px; font-weight: 600;
+  color: var(--text-dim);
+  cursor: pointer; transition: all 0.2s;
+  background: none; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 36px;
+}
+.seg-btn.active {
+  background: var(--bg-card);
+  color: var(--gold);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+
+/* ── VERSE BOX ── */
+.verse-box {
+  background: linear-gradient(135deg, rgba(201,168,76,0.08), transparent);
+  border: 1px solid var(--gold-dim);
+  border-radius: var(--radius);
+  padding: 18px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+.verse-box .verse { font-family: 'Amiri', serif; font-size: 18px; color: var(--gold); line-height: 1.8; }
+.verse-box .source { font-size: 11px; color: var(--text-dim); margin-top: 5px; }
+
+/* ── ALERT ── */
+.alert {
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  margin-bottom: 12px;
+  display: flex; gap: 8px; align-items: flex-start;
+  line-height: 1.5;
+}
+.alert-warning { background: rgba(201,122,76,0.1); border: 1px solid var(--orange); color: var(--orange); }
+.alert-info    { background: rgba(76,130,201,0.1); border: 1px solid var(--blue); color: var(--blue); }
+.alert-success { background: rgba(76,175,130,0.1); border: 1px solid var(--green); color: var(--green); }
+
+/* ── GOAL ITEM ── */
+.goal-item {
+  background: var(--bg-panel); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px; margin-bottom: 10px;
+}
+.goal-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; gap: 8px; }
+.goal-title { font-size: 14px; font-weight: 700; flex: 1; }
+.goal-badge {
+  font-size: 10px; padding: 3px 8px; border-radius: 100px; font-weight: 700; flex-shrink: 0;
+}
+.badge-health   { background: rgba(76,175,130,0.15); color: var(--green); border: 1px solid var(--green); }
+.badge-work     { background: rgba(76,130,201,0.15); color: var(--blue); border: 1px solid var(--blue); }
+.badge-spirit   { background: rgba(140,76,201,0.15); color: var(--purple); border: 1px solid var(--purple); }
+.badge-family   { background: rgba(201,122,76,0.15); color: var(--orange); border: 1px solid var(--orange); }
+.badge-financial{ background: rgba(201,168,76,0.15); color: var(--gold); border: 1px solid var(--gold); }
+
+/* ── DOMAIN BARS ── */
+.domain-bar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px;
+  background: var(--bg-panel); border: 1px solid var(--border);
+  border-radius: 10px; margin-bottom: 8px;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+.domain-bar:active { background: var(--bg-hover); }
+.d-icon { font-size: 20px; width: 26px; text-align: center; }
+.d-info { flex: 1; min-width: 0; }
+.d-name { font-size: 13px; font-weight: 700; }
+.d-pct  { font-size: 14px; font-weight: 900; color: var(--gold); flex-shrink: 0; }
+
+/* ── WEIGHT ENTRY ── */
+.weight-entry {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px;
+  background: var(--bg-panel); border: 1px solid var(--border);
+  border-radius: 8px; font-size: 13px; margin-bottom: 6px;
+}
+.w-date { color: var(--text-dim); font-size: 11px; }
+.w-val  { font-weight: 700; font-size: 17px; color: var(--gold); }
+
+/* ── SCORE CIRCLE ── */
+.score-circle {
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  border: 4px solid var(--gold-dim);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  margin: 0 auto 16px;
+  background: radial-gradient(circle, rgba(201,168,76,0.1), transparent);
+}
+.score-circle .sc-num { font-size: 40px; font-weight: 900; color: var(--gold); line-height: 1; }
+.score-circle .sc-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+/* ── BMI METER ── */
+.bmi-meter {
+  position: relative; height: 18px; border-radius: 100px;
+  background: linear-gradient(90deg, #4c82c9 0%, #4caf82 30%, #c9a84c 60%, #c94c5a 100%);
+  margin: 10px 0; overflow: visible;
+}
+.bmi-needle {
+  position: absolute; top: -5px; width: 4px; height: 28px;
+  background: white; border-radius: 2px;
+  box-shadow: 0 0 8px rgba(255,255,255,0.5);
+  transform: translateX(-50%); transition: left 0.8s ease;
+}
+
+/* ── PILL ── */
+.pill {
+  display: inline-block; font-size: 10px;
+  padding: 2px 8px; border-radius: 100px; font-weight: 700;
+  background: rgba(201,168,76,0.15); color: var(--gold); border: 1px solid var(--gold-dim);
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+/* ── MISC ── */
+.flex  { display: flex; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.mt-2  { margin-top: 8px; }
+.mt-3  { margin-top: 12px; }
+.mt-4  { margin-top: 18px; }
+.mb-2  { margin-bottom: 8px; }
+.mb-3  { margin-bottom: 12px; }
+.text-gold  { color: var(--gold); }
+.text-green { color: var(--green); }
+.text-red   { color: var(--red); }
+.text-dim   { color: var(--text-dim); }
+.text-sm    { font-size: 12px; }
+.text-xs    { font-size: 11px; }
+.font-bold  { font-weight: 700; }
+.font-heavy { font-weight: 900; }
+.font-amiri { font-family: 'Amiri', serif; }
+.text-center { text-align: center; }
+
+/* ── INSTALL BANNER ── */
+.install-banner {
+  position: fixed; top: calc(52px + var(--sat) + 8px);
+  left: 12px; right: 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--gold-dim);
+  border-radius: 14px;
+  padding: 14px 16px;
+  z-index: 500;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+  animation: slideDown 0.3s ease;
+  display: none;
+}
+.install-banner.show { display: block; }
+@keyframes slideDown {
+  from { opacity:0; transform:translateY(-10px); }
+  to   { opacity:1; transform:none; }
+}
+.install-banner-title { font-size: 14px; font-weight: 700; color: var(--gold); margin-bottom: 6px; }
+.install-banner-text  { font-size: 12px; color: var(--text-dim); line-height: 1.6; }
+.install-steps { margin-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+.install-step {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--text-dim);
+}
+.install-step .step-icon { font-size: 16px; flex-shrink: 0; }
+
+/* grid */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.g2-heavy { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 10px; }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ── TOP BAR ── -->
+  <div class="top-bar">
+    <div class="top-bar-inner">
+      <div class="top-bar-title">
+        <span class="logo-star">✦</span>
+        <h1>ميثاق الوارث</h1>
+      </div>
+      <div class="top-bar-right">
+        <div class="date-badge" id="tb-date">—</div>
+        <div class="score-badge" id="tb-score">٠</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CONTENT ── -->
+  <div class="content-wrap" id="content-wrap">
+
+    <!-- ════════ HOME ════════ -->
+    <div id="page-home" class="page active">
+
+      <div class="verse-box">
+        <div class="verse">﴿ وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا ﴾</div>
+        <div class="source">سورة الطلاق — ٢</div>
+      </div>
+
+      <!-- Greeting -->
+      <div class="card" style="margin-bottom:14px;text-align:center;padding:14px 16px;">
+        <div style="font-family:'Amiri',serif;font-size:20px;color:var(--gold);" id="greeting-text">—</div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:4px;" id="greeting-sub">جارٍ التحميل...</div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="kpi-scroll mb-2" style="margin-bottom:14px;">
+        <div class="kpi-card">
+          <div class="kpi-icon">🫀</div>
+          <div class="kpi-val" id="kpi-weight">—</div>
+          <div class="kpi-label">الوزن (كجم)</div>
+          <div class="kpi-trend neutral" id="kpi-w-trend">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">📊</div>
+          <div class="kpi-val" id="kpi-bmi">—</div>
+          <div class="kpi-label">مؤشر BMI</div>
+          <div class="kpi-trend" id="kpi-bmi-t" style="color:var(--red);">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">🔥</div>
+          <div class="kpi-val" id="kpi-streak">0</div>
+          <div class="kpi-label">سلسلة (أيام)</div>
+          <div class="kpi-trend up">استمر</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">🌙</div>
+          <div class="kpi-val" id="kpi-dhikr">0</div>
+          <div class="kpi-label">الذكر اليوم</div>
+          <div class="kpi-trend neutral">الهدف: 1000</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">⚖️</div>
+          <div class="kpi-val" id="kpi-score">0</div>
+          <div class="kpi-label">نقاط اليوم</div>
+          <div class="kpi-trend neutral">من 100</div>
+        </div>
+      </div>
+
+      <!-- Domain Progress -->
+      <div class="card">
+        <div class="card-title"><span class="icon">📐</span> حالة مجالات حياتك</div>
+        <div id="domain-bars"></div>
+      </div>
+
+      <!-- Morning Checklist -->
+      <div class="card">
+        <div class="card-title"><span class="icon">☀️</span> قائمة الصباح</div>
+        <div class="checklist" id="morning-list"></div>
+      </div>
+
+      <!-- Evening Checklist -->
+      <div class="card">
+        <div class="card-title"><span class="icon">🌙</span> قائمة المساء</div>
+        <div class="checklist" id="evening-list"></div>
+      </div>
+
+      <!-- Quick Log -->
+      <div class="card">
+        <div class="card-title"><span class="icon">⚡</span> تسجيل سريع</div>
+        <div class="g2">
+          <div class="form-group" style="margin:0;">
+            <label>الوزن (كجم)</label>
+            <input type="number" id="q-weight" placeholder="135" step="0.1" inputmode="decimal">
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>الذكر (مرات)</label>
+            <input type="number" id="q-dhikr" placeholder="0" inputmode="numeric">
+          </div>
+        </div>
+        <button class="btn btn-gold w-full mt-3" onclick="quickSave()">💾 حفظ</button>
+      </div>
+
+      <!-- Muhasaba CTA -->
+      <button class="btn btn-gold w-full" onclick="showPage('muhasaba')" style="margin-bottom:14px;font-size:15px;padding:16px;">
+        ⚖️ ابدأ المحاسبة الذاتية اليومية
+      </button>
+
+    </div>
+
+    <!-- ════════ MUHASABA ════════ -->
+    <div id="page-muhasaba" class="page">
+      <div class="page-head">
+        <div>
+          <h2>⚖️ المحاسبة اليومية</h2>
+          <p>«حاسبوا أنفسكم قبل أن تُحاسَبوا»</p>
+        </div>
+      </div>
+
+      <div class="alert alert-info mb-3">
+        💡 <span>خذ ثلاثة أنفاس. أجب بصدق — لا أحد يراك إلا الله.</span>
+      </div>
+
+      <!-- Section selector -->
+      <div class="segment" id="muh-segment">
+        <button class="seg-btn active" onclick="showMuhSection(0,this)">🫀 جسد</button>
+        <button class="seg-btn" onclick="showMuhSection(1,this)">📊 عمل</button>
+        <button class="seg-btn" onclick="showMuhSection(2,this)">🌙 روح</button>
+        <button class="seg-btn" onclick="showMuhSection(3,this)">🏡 أسرة</button>
+        <button class="seg-btn" onclick="showMuhSection(4,this)">📊 نتيجة</button>
+      </div>
+
+      <!-- Section 0: Body -->
+      <div id="ms-0">
+        <div class="muhasaba-q">
+          <div class="q-num">١ — التغذية</div>
+          <div class="q-text">هل التزمت بالنظام الغذائي؟ (لا سكر، لا دقيق أبيض، ماء كافٍ)</div>
+          <div class="rating-row" id="q1-r">
+            <button class="rating-btn" onclick="setRating('q1',1,this)">❌</button>
+            <button class="rating-btn" onclick="setRating('q1',2,this)">⚠️</button>
+            <button class="rating-btn" onclick="setRating('q1',3,this)">🆗</button>
+            <button class="rating-btn" onclick="setRating('q1',4,this)">✅</button>
+            <button class="rating-btn" onclick="setRating('q1',5,this)">🌟</button>
+          </div>
+        </div>
+        <div class="muhasaba-q">
+          <div class="q-num">٢ — الحركة</div>
+          <div class="q-text">هل تحركت اليوم؟ (مشي، رياضة، تحرك كل ساعة)</div>
+          <div class="rating-row" id="q2-r">
+            <button class="rating-btn" onclick="setRating('q2',1,this)">❌</button>
+            <button class="rating-btn" onclick="setRating('q2',2,this)">⚠️</button>
+            <button class="rating-btn" onclick="setRating('q2',3,this)">🆗</button>
+            <button class="rating-btn" onclick="setRating('q2',4,this)">✅</button>
+            <button class="rating-btn" onclick="setRating('q2',5,this)">🌟</button>
+          </div>
+        </div>
+        <div class="muhasaba-q">
+          <div class="q-num">٣ — النوم</div>
+          <div class="q-text">كيف كان نومك؟ (الهدف: 7-8 ساعات + فجر في وقته)</div>
+          <div class="rating-row" id="q3-r">
+            <button class="rating-btn" onclick="setRating('q3',1,this)">❌</button>
+            <button class="rating-btn" onclick="setRating('q3',2,this)">⚠️</button>
+            <button class="rating-btn" onclick="setRating('q3',3,this)">🆗</button>
+            <button class="rating-btn" onclick="setRating('q3',4,this)">✅</button>
+            <button class="rating-btn" onclick="setRating('q3',5,this)">🌟</button>
+          </div>
+        </div>
+        <button class="btn btn-gold w-full" onclick="showMuhSection(1,null,true)">التالي ←</button>
+      </div>
+
+      <!-- Section 1: Work -->
+      <div id="ms-1" style="display:none;">
+        <div class="muhasaba-q">
+          <div class="q-num">٤ — البورصة</div>
+          <div class="q-text">هل راجعت محفظتك بتحليل لا بعاطفة؟</div>
+          <div class="rating-row" id="q4-r">
+            <button class="rating-btn" onclick="setRating('q4',1,this)">❌</button>
+            <button class="rating-btn" onclick="setRating('q4',2,this)">⚠️</button>
+            <button class="rating-btn" onclick="setRating('q4',3,this)">🆗</button>
+            <button class="rating-btn" onclick="setRating('q4',4,this)">✅</button>
+            <button class="rating-btn" onclick="setRating('q4',5,this)">🌟</button>
+          </div>
+        </div>
+        <div class="muhasaba-q">
+          <div class="q-num">٥ — المشاريع</div>
+          <div class="q-text">هل أنجزت مهمة واحدة للساقي أو طيبة؟</div>
+          <div class="rating-row" id="q5-r">
+            <button class="rating-btn" onclick="setRating('q5',1,this)">❌</button>
+            <button class="rating-btn" onclick="setRating('q5',2,this)">⚠️</button>
+            <button class="rating-btn" onclick="setRating('q5',3,this)">🆗</button>
+            <button class="rating-btn" onclick="setRating('q5',4,this)">✅</button>
+            <button class="rating-btn" onclick="setRating('q5',5,this)">🌟</button>
+          </div>
+        </div>
+        <div class="muhasaba-q">
+          <div class="q-num">٦ — الخروج</div>
+          <div class="q-text">هل خرجت من البيت؟ (الفرص لا تأتي لمن يجلس)</div>
+          <div class="rating-row" id="q6-r">
+            <button class="rating-btn" onclick="setRating('q6',1,this)">❌</button>
+            <button class="rating-btn" onclick="setRating('q6',2,this)">⚠️</button>
+            <button class="rating-btn" onclick="setRating('q6',3,this)">🆗</button>
+            <button class="rating-btn" onclick="setRating('q6',4,this)">✅</button>
+            <button class="rating-btn" onclick="setRating('q6',5,this)">🌟</button>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-outline" style="flex:1;" onclick="showMuhSection(0)">→ السابق</button>
+          <button class="btn btn-gold" style="flex:1;" onclick="showMuhSection(2,null,true)">التالي ←</button>
+        </div>
+      </div>
+
+      <!-- Section 2: Spirit -->
+      <div id="ms-2" style="display:none;">
+        <div class="muhasaba-q">
+          <div class="q-num">٧ — الصلاة</div>
+          <div class="q-text">هل صليت جميع الفرائض في وقتها بخشوع؟</div>
+          <div class="rating-row" id="q7-r">
+            <button class="rating-btn" onclick="setRating('q7',1,this)">❌</button>
+            <button class="rating-btn" onclick="setRating('q7',2,this)">⚠️</button>
+            <button class="rating-btn" onclick="setRating('q7',3,this)">🆗</button>
+            <button class="rating-btn" onclick="setRating('q7',4,this)">✅</button>
+            <button class="rating-btn" onclick="setRating('q7',5,this)">🌟</button>
+          </div>
+        </div>
+        <div class="muhasaba-q">
+          <div class="q-num">٨ — الورد</div>
+          <div class="q-text">هل أديت ورد الطريقة والذكر اليومي (هدف: ألف ذكرة)؟</div>
+          <div class="rating-row" id="q8-r">
+            <button class="rating-btn" onclick="setRating('q8',1,this)">❌</button>
+            <button class="rating-btn" onclick="setRating('q8',2,this)">⚠️</button>
+            <button class="rating-btn" onclick="setRating('q8',3,this)">🆗</button>
+            <button class="rating-btn" onclick="setRating('q8',4,this)">✅</button>
+            <button class="rating-btn" onclick="setRating('q8',5,this)">🌟</button>
+          </div>
+        </div>
+        <div class="muhasaba-q">
+          <div class="q-num">٩ — الرسالة</div>
+          <div class="q-text">هل عملت على سيرة الشيخ أو نشر الطريقة اليوم؟</div>
+          <div class="rating-row" id="q9-r">
+            <button class="rating-btn" onclick="setRating('q9',1,this)">❌</button>
+            <button class="rating-btn" onclick="setRating('q9',2,this)">⚠️</button>
+            <button class="rating-btn" onclick="setRating('q9',3,this)">🆗</button>
+            <button class="rating-btn" onclick="setRating('q9',4,this)">✅</button>
+            <button class="rating-btn" onclick="setRating('q9',5,this)">🌟</button>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-outline" style="flex:1;" onclick="showMuhSection(1)">→ السابق</button>
+          <button class="btn btn-gold" style="flex:1;" onclick="showMuhSection(3,null,true)">التالي ←</button>
+        </div>
+      </div>
+
+      <!-- Section 3: Family -->
+      <div id="ms-3" style="display:none;">
+        <div class="muhasaba-q">
+          <div class="q-num">١٠ — الأولاد</div>
+          <div class="q-text">هل خصصت وقتاً نوعياً لأولادك اليوم؟</div>
+          <div class="rating-row" id="q10-r">
+            <button class="rating-btn" onclick="setRating('q10',1,this)">❌</button>
+            <button class="rating-btn" onclick="setRating('q10',2,this)">⚠️</button>
+            <button class="rating-btn" onclick="setRating('q10',3,this)">🆗</button>
+            <button class="rating-btn" onclick="setRating('q10',4,this)">✅</button>
+            <button class="rating-btn" onclick="setRating('q10',5,this)">🌟</button>
+          </div>
+        </div>
+        <div class="muhasaba-q">
+          <div class="q-num">١١ — صلة الرحم</div>
+          <div class="q-text">هل تواصلت مع أحد من أقاربك أو أصحابك؟</div>
+          <div class="rating-row" id="q11-r">
+            <button class="rating-btn" onclick="setRating('q11',1,this)">❌</button>
+            <button class="rating-btn" onclick="setRating('q11',2,this)">⚠️</button>
+            <button class="rating-btn" onclick="setRating('q11',3,this)">🆗</button>
+            <button class="rating-btn" onclick="setRating('q11',4,this)">✅</button>
+            <button class="rating-btn" onclick="setRating('q11',5,this)">🌟</button>
+          </div>
+        </div>
+        <div class="muhasaba-q">
+          <div class="q-num">١٢ — أهل البيت</div>
+          <div class="q-text">هل أحسنت إلى زوجتك وأهل بيتك اليوم؟</div>
+          <div class="rating-row" id="q12-r">
+            <button class="rating-btn" onclick="setRating('q12',1,this)">❌</button>
+            <button class="rating-btn" onclick="setRating('q12',2,this)">⚠️</button>
+            <button class="rating-btn" onclick="setRating('q12',3,this)">🆗</button>
+            <button class="rating-btn" onclick="setRating('q12',4,this)">✅</button>
+            <button class="rating-btn" onclick="setRating('q12',5,this)">🌟</button>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-outline" style="flex:1;" onclick="showMuhSection(2)">→ السابق</button>
+          <button class="btn btn-gold" style="flex:1;" onclick="showMuhSection(4,null,true)">النتيجة ←</button>
+        </div>
+      </div>
+
+      <!-- Section 4: Result -->
+      <div id="ms-4" style="display:none;">
+        <div class="card text-center">
+          <div class="score-circle">
+            <div class="sc-num" id="muh-score-num">—</div>
+            <div class="sc-sub">من 100</div>
+          </div>
+          <div id="muh-score-msg" style="margin-bottom:14px;font-size:14px;font-family:'Amiri',serif;"></div>
+          <div class="g2" id="muh-domain-g" style="margin-bottom:14px;"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">ختام اليوم</div>
+          <div class="form-group"><label>نعمة اليوم</label>
+            <input type="text" id="muh-blessing" placeholder="الحمد لله على...">
+          </div>
+          <div class="form-group"><label>أول مهمة غداً</label>
+            <input type="text" id="muh-tomorrow" placeholder="غداً سأبدأ بـ...">
+          </div>
+          <div class="form-group" style="margin:0;"><label>ملاحظات وعزم</label>
+            <textarea id="muh-notes" placeholder="أكتب ما في قلبك..."></textarea>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-outline" style="flex:1;" onclick="showMuhSection(3)">→ السابق</button>
+          <button class="btn btn-gold" style="flex:1.5;" onclick="saveMuhasaba()">💾 أغلق اليوم</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ HEALTH ════════ -->
+    <div id="page-health" class="page">
+      <div class="page-head">
+        <div><h2>🫀 الصحة والوزن</h2><p>الجسد أمانة</p></div>
+      </div>
+
+      <div class="alert alert-warning">⚠️ <span>عمرك ٤٨ — فحص دوري شامل كل 6 أشهر (قلب، سكر، ضغط، كلى)</span></div>
+
+      <!-- BMI -->
+      <div class="card">
+        <div class="card-title"><span class="icon">📏</span> مؤشر كتلة الجسم</div>
+        <div class="g2 mb-2">
+          <div class="form-group" style="margin:0;">
+            <label>الوزن (كجم)</label>
+            <input type="number" id="bmi-w" value="135" oninput="calcBMI()" inputmode="decimal">
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>الطول (سم)</label>
+            <input type="number" id="bmi-h" value="165" oninput="calcBMI()" inputmode="decimal">
+          </div>
+        </div>
+        <div class="bmi-meter"><div class="bmi-needle" id="bmi-needle" style="left:80%"></div></div>
+        <div class="flex justify-between text-xs text-dim mt-2 mb-3">
+          <span>هزيل</span><span>طبيعي</span><span>زيادة</span><span>سمنة</span>
+        </div>
+        <div class="text-center">
+          <div style="font-size:44px;font-weight:900;color:var(--gold);" id="bmi-val">49.6</div>
+          <div style="font-size:13px;color:var(--red);" id="bmi-cat">سمنة الدرجة الثالثة</div>
+          <div class="text-xs text-dim mt-2" id="bmi-target">الوزن المستهدف: 60-72 كجم</div>
+        </div>
+      </div>
+
+      <!-- Plan -->
+      <div class="card">
+        <div class="card-title"><span class="icon">🎯</span> خطة إنقاص الوزن</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="flex justify-between" style="padding:8px 0;border-bottom:1px solid var(--border);">
+            <span class="text-dim text-sm">الوزن الحالي</span>
+            <span class="font-bold" id="plan-cur">135 كجم</span>
+          </div>
+          <div class="flex justify-between" style="padding:8px 0;border-bottom:1px solid var(--border);">
+            <span class="text-dim text-sm">الهدف الأول (-10 كجم)</span>
+            <span class="font-bold text-gold">125 كجم</span>
+          </div>
+          <div class="flex justify-between" style="padding:8px 0;">
+            <span class="text-dim text-sm">الهدف النهائي</span>
+            <span class="font-bold text-green">70 كجم</span>
+          </div>
+          <div>
+            <div class="flex justify-between mb-2">
+              <span class="text-xs text-dim">التقدم نحو الهدف الأول</span>
+              <span class="font-bold text-gold text-xs" id="plan-pct">0%</span>
+            </div>
+            <div class="progress-wrap"><div class="progress-fill" id="plan-bar" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Diet Tabs -->
+      <div class="card">
+        <div class="card-title"><span class="icon">🥗</span> خطة التغذية</div>
+        <div class="segment">
+          <button class="seg-btn active" onclick="showDietTab(0,this)">☀️ إفطار</button>
+          <button class="seg-btn" onclick="showDietTab(1,this)">🌤 غداء</button>
+          <button class="seg-btn" onclick="showDietTab(2,this)">🌙 عشاء</button>
+          <button class="seg-btn" onclick="showDietTab(3,this)">🚫 ممنوع</button>
+        </div>
+        <div id="dt-0">
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">بيضتان مسلوقتان / مقليتان بزيت زيتون</div></div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">خضروات خضراء (خيار، طماطم، ورق)</div></div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">شاي أخضر بدون سكر</div></div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">5 حبات لوز أو جوز فقط</div></div>
+          </div>
+        </div>
+        <div id="dt-1" style="display:none;">
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">200 جم بروتين مشوي (دجاج/سمك/لحم)</div></div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">طبق سلطة كبير بزيت زيتون وليمون</div></div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">ربع كوب بقوليات (عدس/حمص)</div></div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">لا خبز — لا أرز — لا مكرونة</div></div>
+          </div>
+        </div>
+        <div id="dt-2" style="display:none;">
+          <div class="checklist">
+            <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">شوربة خضار بدون كريمة</div></div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">100 جم بروتين خفيف</div></div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">الأفضل: صيام متقطع (لا عشاء)</div></div>
+            <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">آخر وجبة قبل 8 مساءً</div></div>
+          </div>
+        </div>
+        <div id="dt-3" style="display:none;">
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="padding:10px 12px;background:rgba(201,76,90,0.08);border:1px solid var(--red);border-radius:8px;font-size:13px;color:var(--red);">🚫 السكر بجميع أشكاله</div>
+            <div style="padding:10px 12px;background:rgba(201,76,90,0.08);border:1px solid var(--red);border-radius:8px;font-size:13px;color:var(--red);">🚫 الدقيق الأبيض (خبز، مكرونة)</div>
+            <div style="padding:10px 12px;background:rgba(201,76,90,0.08);border:1px solid var(--red);border-radius:8px;font-size:13px;color:var(--red);">🚫 الأرز والبطاطس المقلية</div>
+            <div style="padding:10px 12px;background:rgba(201,76,90,0.08);border:1px solid var(--red);border-radius:8px;font-size:13px;color:var(--red);">🚫 الطعام بعد الساعة 9 مساءً</div>
+            <div style="padding:10px 12px;background:rgba(201,76,90,0.08);border:1px solid var(--red);border-radius:8px;font-size:13px;color:var(--red);">🚫 المشروبات الغازية (حتى دايت)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exercise -->
+      <div class="card">
+        <div class="card-title"><span class="icon">🏃</span> الحركة اليومية</div>
+        <div class="checklist">
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">30 دقيقة مشي (بعد الفجر أو المغرب)</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">10 جلسات squat — كل مرة تقوم</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">تمدد 5 دقائق بعد الاستيقاظ</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">لا تجلس أكثر من ساعة متواصلة</div></div>
+        </div>
+      </div>
+
+      <!-- Weight log -->
+      <div class="card">
+        <div class="card-title"><span class="icon">📉</span> سجل الوزن</div>
+        <div class="flex gap-2 mb-3">
+          <input type="number" id="log-w" placeholder="كجم" step="0.1" inputmode="decimal" style="flex:1;">
+          <input type="date" id="log-d" style="flex:1.2;">
+          <button class="btn btn-gold btn-sm" onclick="addWeightLog()">+</button>
+        </div>
+        <div id="weight-list"></div>
+        <canvas id="w-chart" style="margin-top:12px;" height="160"></canvas>
+      </div>
+
+      <!-- Health checks -->
+      <div class="card">
+        <div class="card-title"><span class="icon">🏥</span> الفحوصات الدورية</div>
+        <div class="checklist">
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">قياس ضغط الدم — أسبوعياً</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">سكر الدم صائماً — شهرياً</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">صورة دم كاملة — كل 6 أشهر</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">كوليسترول + وظائف الكلى — سنوياً</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">تخطيط القلب — سنوياً</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">TSH الغدة الدرقية — سنوياً</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ SPIRIT ════════ -->
+    <div id="page-spirit" class="page">
+      <div class="page-head">
+        <div><h2>🌙 الطريق الروحاني</h2><p>الطريقة الخلواتية الودودية المحمدية</p></div>
+      </div>
+
+      <div class="verse-box">
+        <div class="verse">﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</div>
+        <div class="source">سورة الرعد — ٢٨</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">📿</span> الورد اليومي</div>
+        <div class="checklist">
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">صلاة الفجر في وقتها</div><div class="check-points">15 ن</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">أذكار الصباح</div><div class="check-points">10 ن</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">الصلوات الخمس في وقتها</div><div class="check-points">15 ن</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">ورد الطريقة اليومي</div><div class="check-points">10 ن</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">ذكر لا إله إلا الله (١٠٠)</div><div class="check-points">5 ن</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">الصلاة على النبي ﷺ (١٠٠)</div><div class="check-points">5 ن</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">تلاوة القرآن (نصف حزب)</div><div class="check-points">10 ن</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">أذكار المساء</div><div class="check-points">10 ن</div></div>
+        </div>
+        <div class="mt-3">
+          <label>عداد الذكر الكلي اليوم</label>
+          <div class="flex gap-2 items-center">
+            <input type="number" id="dhikr-cnt" placeholder="0" inputmode="numeric" style="flex:1;" oninput="updateDhikr()">
+            <span class="text-dim text-sm">/ 1000</span>
+          </div>
+          <div class="progress-wrap mt-2"><div class="progress-fill blue" id="dhikr-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">📖</span> سيرة الشيخ</div>
+        <div class="alert alert-success" style="font-size:12px;margin-bottom:14px;">
+          🌿 <span>سيدي عبد الودود الساق السامرائي رضي الله عنه — رسالة الخلافة</span>
+        </div>
+        <div class="checklist mb-3">
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">مراجعة ملاحظات الشيخ اليوم</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">كتابة أو تنقيح صفحة من السيرة</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">إرسال رسالة نشر للطريقة</div></div>
+        </div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>الصفحات المكتوبة (من 300)</label>
+          <input type="number" id="bio-p" placeholder="0" max="300" inputmode="numeric" oninput="updateBio()">
+        </div>
+        <div class="flex justify-between mb-2">
+          <span class="text-xs text-dim">تقدم السيرة</span>
+          <span class="text-gold font-bold text-xs" id="bio-pct">0%</span>
+        </div>
+        <div class="progress-wrap"><div class="progress-fill" id="bio-bar" style="width:0%"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="icon">🪄</span> يومية الطريق</div>
+        <div class="form-group">
+          <label>ما فتح الله عليك اليوم؟</label>
+          <textarea id="spirit-j" placeholder="واردة، إلهام، درس، فيض..." style="min-height:100px;"></textarea>
+        </div>
+        <button class="btn btn-gold w-full" onclick="saveSpiritEntry()">💾 تسجيل اليومية</button>
+        <div id="spirit-list" style="margin-top:14px;"></div>
+      </div>
+    </div>
+
+    <!-- ════════ GOALS ════════ -->
+    <div id="page-goals" class="page">
+      <div class="page-head">
+        <div><h2>🎯 الأهداف الكبرى</h2><p>من الحلم إلى الإنجاز</p></div>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('add-g-form').style.display='block'">➕</button>
+      </div>
+
+      <div id="add-g-form" style="display:none;" class="card">
+        <div class="card-title">هدف جديد</div>
+        <div class="form-group"><label>الهدف</label><input type="text" id="g-title" placeholder="ما الهدف؟"></div>
+        <div class="g2">
+          <div class="form-group" style="margin:0;">
+            <label>المجال</label>
+            <select id="g-domain">
+              <option value="health">🫀 صحة</option>
+              <option value="work">📊 عمل</option>
+              <option value="financial">💰 مال</option>
+              <option value="spirit">🌙 روح</option>
+              <option value="family">🏡 أسرة</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>الموعد</label>
+            <input type="date" id="g-deadline">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>لماذا مهم؟</label>
+          <textarea id="g-why" placeholder="سبب عميق..." style="min-height:60px;"></textarea>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn btn-gold" style="flex:1;" onclick="addGoal()">💾 حفظ</button>
+          <button class="btn btn-outline" style="flex:1;" onclick="document.getElementById('add-g-form').style.display='none'">إلغاء</button>
+        </div>
+      </div>
+
+      <div id="goals-list"></div>
+    </div>
+
+    <!-- ════════ MORE: WORK ════════ -->
+    <div id="page-work" class="page">
+      <div class="page-head"><div><h2>📊 العمل والمال</h2><p>البورصة والمشاريع</p></div></div>
+      <div class="card">
+        <div class="card-title"><span class="icon">💹</span> يومية البورصة</div>
+        <div class="form-group"><label>قيمة المحفظة (EGP)</label><input type="number" id="port-v" placeholder="0" inputmode="numeric"></div>
+        <div class="form-group"><label>درس / قرار اليوم</label><textarea id="port-n" placeholder="ماذا تعلمت؟"></textarea></div>
+        <button class="btn btn-gold w-full" onclick="savePortfolio()">💾 تسجيل</button>
+        <div style="margin-top:14px;">
+          <div class="card-title" style="margin-bottom:10px;">القواعد الذهبية للتداول</div>
+          <div style="display:flex;flex-direction:column;gap:7px;font-size:12px;">
+            <div style="padding:10px;background:var(--bg-panel);border-radius:8px;border:1px solid var(--border);">🎯 لا تتداول بالعاطفة — ضع خطة والتزم</div>
+            <div style="padding:10px;background:var(--bg-panel);border-radius:8px;border:1px solid var(--border);">🛡️ حد الخسارة: لا تجازف بأكثر من 2% في صفقة</div>
+            <div style="padding:10px;background:var(--bg-panel);border-radius:8px;border:1px solid var(--border);">📖 دوّن كل صفقة — التسجيل يُعلّم أكثر من الكتب</div>
+            <div style="padding:10px;background:var(--bg-panel);border-radius:8px;border:1px solid var(--border);">⏰ حدد وقتاً للسوق — لا تفتح الشاشة طوال اليوم</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">🚀</span> مهام المشاريع</div>
+        <div class="segment">
+          <button class="seg-btn active" onclick="showProjTab(0,this)">☕ الساقي</button>
+          <button class="seg-btn" onclick="showProjTab(1,this)">💊 طيبة</button>
+          <button class="seg-btn" onclick="showProjTab(2,this)">➕ أضف</button>
+        </div>
+        <div id="pt-0"><div id="saqi-t"></div></div>
+        <div id="pt-1" style="display:none;"><div id="taiba-t"></div></div>
+        <div id="pt-2" style="display:none;">
+          <div class="form-group"><label>المهمة</label><input type="text" id="new-t-title" placeholder="مثل: تسجيل SHAMS"></div>
+          <div class="g2">
+            <div class="form-group" style="margin:0;"><label>المشروع</label><select id="new-t-proj"><option value="saqi">الساقي</option><option value="taiba">طيبة</option></select></div>
+            <div class="form-group" style="margin:0;"><label>الأولوية</label><select id="new-t-pri"><option value="high">🔴 عالية</option><option value="medium">🟡 متوسطة</option><option value="low">🟢 منخفضة</option></select></div>
+          </div>
+          <button class="btn btn-gold w-full" onclick="addProjectTask()">➕ إضافة</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ MORE: FAMILY ════════ -->
+    <div id="page-family" class="page">
+      <div class="page-head"><div><h2>🏡 الأسرة والأرحام</h2><p>النجاح الحقيقي يبدأ من البيت</p></div></div>
+      <div class="alert alert-info">💡 <span>«خيركم خيركم لأهله» — رسول الله ﷺ</span></div>
+      <div class="card">
+        <div class="card-title"><span class="icon">👨‍👩‍👧‍👦</span> اليومي الأسري</div>
+        <div class="checklist">
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">جلسة عائلية (ولو 15 دقيقة)</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">سؤال الزوجة عن حالها وحاجتها</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">الحديث مع كل ولد على حدة</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">قصة أو موعظة للأولاد</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">صلاة جماعية في البيت</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">📞</span> صلة الرحم الأسبوعية</div>
+        <div class="checklist">
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">تواصل مع الأقارب هذا الأسبوع</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">اتصال بأخ أو أخت</div></div>
+          <div class="check-item" onclick="toggleCheck(this)"><div class="check-box"></div><div class="check-label">زيارة مريض أو محتاج</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">⭐</span> متابعة الأسرة</div>
+        <div id="fam-list"></div>
+        <div class="flex gap-2 mt-3">
+          <input type="text" id="fam-name" placeholder="الاسم" style="flex:1;">
+          <input type="text" id="fam-note" placeholder="ملاحظة" style="flex:1.5;">
+          <button class="btn btn-gold btn-sm" onclick="addFamMember()">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════ SETTINGS ════════ -->
+    <div id="page-settings" class="page">
+      <div class="page-head"><div><h2>⚙️ الإعدادات</h2></div></div>
+      <div class="card">
+        <div class="card-title">المعلومات الشخصية</div>
+        <div class="form-group"><label>الاسم</label><input type="text" id="s-name" value="خالد الأنصاري — عبدالله الوارث"></div>
+        <div class="g2">
+          <div class="form-group" style="margin:0;"><label>الوزن الابتدائي</label><input type="number" id="s-sw" value="135" inputmode="decimal"></div>
+          <div class="form-group" style="margin:0;"><label>الهدف الوزني</label><input type="number" id="s-tw" value="70" inputmode="decimal"></div>
+        </div>
+        <div class="form-group mt-3"><label>الطول (سم)</label><input type="number" id="s-h" value="165" inputmode="decimal"></div>
+        <button class="btn btn-gold w-full" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+      </div>
+      <div class="card">
+        <div class="card-title">البيانات</div>
+        <p class="text-dim text-sm mb-3">جميع بياناتك محفوظة محلياً في متصفحك فقط.</p>
+        <button class="btn btn-outline w-full mb-2" onclick="exportData()">📤 تصدير نسخة احتياطية</button>
+        <button class="btn btn-danger w-full" onclick="if(confirm('سيُحذف كل شيء!'))clearData()">🗑️ مسح الكل</button>
+      </div>
+    </div>
+
+  </div><!-- /content-wrap -->
+
+  <!-- ── BOTTOM TAB BAR ── -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="showPage('home')">
+      <span class="tab-icon">🏠</span>
+      <span class="tab-label">الرئيسية</span>
+    </button>
+    <button class="tab-btn" onclick="showPage('muhasaba')">
+      <span class="tab-icon">⚖️</span>
+      <span class="tab-label">محاسبة</span>
+    </button>
+    <button class="tab-btn" onclick="showPage('health')">
+      <span class="tab-icon">🫀</span>
+      <span class="tab-label">الصحة</span>
+    </button>
+    <button class="tab-btn" onclick="showPage('spirit')">
+      <span class="tab-icon">🌙</span>
+      <span class="tab-label">الطريق</span>
+    </button>
+    <button class="tab-btn" onclick="toggleMoreMenu()">
+      <span class="tab-icon">⋯</span>
+      <span class="tab-label">المزيد</span>
+    </button>
+  </div>
+
+  <!-- More Menu Overlay -->
+  <div class="more-overlay" id="more-overlay" onclick="closeMoreMenu()"></div>
+  <div class="more-panel" id="more-panel">
+    <div class="more-grid">
+      <div class="more-btn" onclick="showPage('goals');closeMoreMenu()"><span class="mb-icon">🎯</span>الأهداف</div>
+      <div class="more-btn" onclick="showPage('work');closeMoreMenu()"><span class="mb-icon">📊</span>العمل</div>
+      <div class="more-btn" onclick="showPage('family');closeMoreMenu()"><span class="mb-icon">🏡</span>الأسرة</div>
+      <div class="more-btn" onclick="showPage('settings');closeMoreMenu()"><span class="mb-icon">⚙️</span>إعدادات</div>
+    </div>
+  </div>
+
+</div><!-- /app-shell -->
+
+<!-- Install Banner (shown on first visit from browser, not from installed app) -->
+<div class="install-banner" id="install-banner">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <div class="install-banner-title">✦ ثبّت التطبيق على آيفونك</div>
+    <button onclick="document.getElementById('install-banner').style.display='none'" style="background:none;border:none;color:var(--text-dim);font-size:18px;cursor:pointer;padding:0 4px;">✕</button>
+  </div>
+  <div class="install-steps">
+    <div class="install-step"><span class="step-icon">1️⃣</span><span>اضغط على أيقونة <strong>المشاركة</strong> أسفل Safari (السهم للأعلى)</span></div>
+    <div class="install-step"><span class="step-icon">2️⃣</span><span>اختر <strong>"إضافة إلى الشاشة الرئيسية"</strong></span></div>
+    <div class="install-step"><span class="step-icon">3️⃣</span><span>اضغط <strong>"إضافة"</strong> — وسيظهر الأيقون!</span></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// ═══════════════════════════════════════
+//  PWA: Service Worker Registration
+// ═══════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  });
+}
+
+// ═══════════════════════════════════════
+//  INSTALL BANNER
+// ═══════════════════════════════════════
+function isInStandaloneMode() {
+  return window.navigator.standalone === true ||
+         window.matchMedia('(display-mode: standalone)').matches;
+}
+function isIOS() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+}
+window.addEventListener('load', () => {
+  if (isIOS() && !isInStandaloneMode()) {
+    const banner = document.getElementById('install-banner');
+    const dismissed = localStorage.getItem('install_dismissed');
+    if (!dismissed) {
+      setTimeout(() => banner.classList.add('show'), 2000);
+    }
+  }
+});
+document.getElementById('install-banner').addEventListener('click', function(e) {
+  if (e.target.tagName === 'BUTTON') localStorage.setItem('install_dismissed','1');
+});
+
+// ═══════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════
+const SK = 'mithaq_v3';
+let S = {};
+
+function loadState() {
+  try { S = JSON.parse(localStorage.getItem(SK) || '{}'); } catch(e) { S={}; }
+  S.weightLog     = S.weightLog     || [];
+  S.portfolioLog  = S.portfolioLog  || [];
+  S.muhEntries    = S.muhEntries    || [];
+  S.spiritEntries = S.spiritEntries || [];
+  S.goals         = S.goals         || defaultGoals();
+  S.tasks         = S.tasks         || defaultTasks();
+  S.famMembers    = S.famMembers    || [];
+  S.todayRatings  = S.todayRatings  || {};
+  S.settings      = S.settings      || { sw:135, tw:70, h:165 };
+  S.streakDays    = S.streakDays    || 0;
+  S.todayDhikr    = S.todayDhikr    || 0;
+  S.bioPgs        = S.bioPgs        || 0;
+  S.lastDay       = S.lastDay       || '';
+  // Reset ratings on new day
+  const today = todayStr();
+  if (S.lastDay !== today) {
+    S.todayRatings = {};
+    S.todayDhikr = 0;
+    S.lastDay = today;
+    save();
+  }
+}
+function save() { localStorage.setItem(SK, JSON.stringify(S)); }
+
+function defaultGoals() {
+  return [
+    { id:1, title:'الوصول لوزن 100 كجم', domain:'health', deadline:'2025-12-31', why:'الصحة أمانة', pct:0 },
+    { id:2, title:'إطلاق كشك الساقي الأول', domain:'work', deadline:'2025-09-30', why:'الاستقلال المالي', pct:0 },
+    { id:3, title:'إتمام سيرة الشيخ (100 صفحة)', domain:'spirit', deadline:'2025-10-01', why:'رسالة الخلافة', pct:0 },
+    { id:4, title:'الصلاة مع الأسرة 30 يوماً', domain:'family', deadline:'2025-07-31', why:'الأسرة في العبادة', pct:0 },
+    { id:5, title:'عائد 15% من البورصة', domain:'financial', deadline:'2025-12-31', why:'بناء الثروة', pct:0 },
+  ];
+}
+function defaultTasks() {
+  return {
+    saqi:[
+      {id:1,title:'البحث عن وكيل SHAMS في مصر',done:false,priority:'high'},
+      {id:2,title:'تسجيل علامة الساقي في الإمارات',done:false,priority:'high'},
+      {id:3,title:'إعداد Pitch Deck للمستثمرين',done:false,priority:'medium'},
+    ],
+    taiba:[
+      {id:1,title:'مراجعة اشتراطات هيئة الغذاء والدواء',done:false,priority:'high'},
+      {id:2,title:'إيجاد شريك سعودي (51%)',done:false,priority:'high'},
+    ]
+  };
+}
+
+// ═══════════════════════════════════════
+//  DATE
+// ═══════════════════════════════════════
+const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function todayStr() {
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function formatDate(d) { return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; }
+
+function updateTopBar() {
+  const d=new Date();
+  document.getElementById('tb-date').textContent = `${DAYS[d.getDay()]}`;
+  document.getElementById('tb-score').textContent = calcScore()+'';
+}
+
+// ═══════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  const pageToTab = {home:0,muhasaba:1,health:2,spirit:3};
+  if (pageToTab[id] !== undefined) {
+    document.querySelectorAll('.tab-btn')[pageToTab[id]].classList.add('active');
+  }
+  document.getElementById('content-wrap').scrollTop = 0;
+  // Lazy init per page
+  if (id==='home') refreshHome();
+  if (id==='health') refreshHealth();
+  if (id==='spirit') refreshSpirit();
+  if (id==='goals') renderGoals();
+  if (id==='work') refreshWork();
+  if (id==='family') renderFam();
+  if (id==='muhasaba') restoreRatings();
+}
+
+function toggleMoreMenu() {
+  document.getElementById('more-panel').classList.toggle('open');
+  document.getElementById('more-overlay').classList.toggle('open');
+}
+function closeMoreMenu() {
+  document.getElementById('more-panel').classList.remove('open');
+  document.getElementById('more-overlay').classList.remove('open');
+}
+
+// ═══════════════════════════════════════
+//  SCORE
+// ═══════════════════════════════════════
+function calcScore() {
+  const r=S.todayRatings, keys=['q1','q2','q3','q4','q5','q6','q7','q8','q9','q10','q11','q12'];
+  let t=0,c=0; keys.forEach(k=>{if(r[k]){t+=r[k];c++;}});
+  return c ? Math.round((t/(c*5))*100) : 0;
+}
+function domainScore(keys) {
+  const r=S.todayRatings; let t=0,c=0;
+  keys.forEach(k=>{if(r[k]){t+=r[k];c++;}});
+  return c ? Math.round((t/(c*5))*100) : 0;
+}
+
+// ═══════════════════════════════════════
+//  HOME
+// ═══════════════════════════════════════
+const morningItems = [
+  {label:'الاستيقاظ لصلاة الفجر',pts:15},
+  {label:'أذكار الصباح',pts:10},
+  {label:'شرب 2 كوب ماء',pts:5},
+  {label:'قراءة خطة اليوم',pts:5},
+  {label:'وجبة إفطار صحية',pts:10},
+  {label:'مراجعة البورصة (تحليل)',pts:10},
+];
+const eveningItems = [
+  {label:'صلاة المغرب في وقتها',pts:15},
+  {label:'أذكار المساء',pts:10},
+  {label:'تسجيل الوزن',pts:5},
+  {label:'مراجعة مهام اليوم',pts:5},
+  {label:'ورد الطريقة المسائي',pts:10},
+  {label:'المحاسبة الذاتية',pts:15},
+];
+
+function renderCL(items, id) {
+  const el=document.getElementById(id); if(!el) return;
+  const key=`cl_${id}_${todayStr()}`;
+  const saved=JSON.parse(localStorage.getItem(key)||'[]');
+  el.innerHTML=items.map((item,i)=>{
+    const done=saved[i]||false;
+    return `<div class="check-item${done?' done':''}" onclick="toggleHomeCL(this,'${key}',${i})">
+      <div class="check-box">${done?'✓':''}</div>
+      <div class="check-label">${item.label}</div>
+      <div class="check-points">+${item.pts}</div>
+    </div>`;
+  }).join('');
+}
+function toggleHomeCL(el,key,idx) {
+  el.classList.toggle('done');
+  const s=JSON.parse(localStorage.getItem(key)||'[]');
+  s[idx]=el.classList.contains('done');
+  localStorage.setItem(key,JSON.stringify(s));
+  el.querySelector('.check-box').textContent=el.classList.contains('done')?'✓':'';
+}
+function toggleCheck(el) {
+  el.classList.toggle('done');
+  el.querySelector('.check-box').textContent=el.classList.contains('done')?'✓':'';
+}
+
+function refreshHome() {
+  const h=new Date().getHours();
+  document.getElementById('greeting-text').textContent =
+    h<12?'صباح النور والبركة ☀️' : h<17?'نهارك مبارك 🌤️' : 'مساء الخير والبركة 🌙';
+  document.getElementById('greeting-sub').textContent = formatDate(new Date());
+
+  const logs=S.weightLog;
+  if(logs.length>0) {
+    const last=logs[logs.length-1];
+    document.getElementById('kpi-weight').textContent=last.w+' كجم';
+    document.getElementById('kpi-bmi').textContent=bmiVal(last.w,S.settings.h||165).toFixed(1);
+    document.getElementById('kpi-bmi-t').textContent=bmiLbl(bmiVal(last.w,S.settings.h||165));
+    if(logs.length>1){
+      const d=(last.w-logs[logs.length-2].w).toFixed(1);
+      const el=document.getElementById('kpi-w-trend');
+      el.textContent=d>0?`▲ +${d}`:`▼ ${Math.abs(d)}`;
+      el.className='kpi-trend '+(d>0?'down':'up');
+    }
+  }
+  document.getElementById('kpi-streak').textContent=S.streakDays;
+  document.getElementById('kpi-dhikr').textContent=S.todayDhikr;
+  document.getElementById('kpi-score').textContent=calcScore();
+
+  // Domain bars
+  const domains=[
+    {name:'الصحة',icon:'🫀',keys:['q1','q2','q3'],page:'health',color:'var(--green)'},
+    {name:'العمل',icon:'📊',keys:['q4','q5','q6'],page:'work',color:'var(--blue)'},
+    {name:'الروح',icon:'🌙',keys:['q7','q8','q9'],page:'spirit',color:'var(--purple)'},
+    {name:'الأسرة',icon:'🏡',keys:['q10','q11','q12'],page:'family',color:'var(--orange)'},
+  ];
+  document.getElementById('domain-bars').innerHTML=domains.map(d=>{
+    const s=domainScore(d.keys);
+    return `<div class="domain-bar" onclick="showPage('${d.page}')">
+      <div class="d-icon">${d.icon}</div>
+      <div class="d-info">
+        <div class="d-name">${d.name}</div>
+        <div class="progress-wrap mt-2"><div class="progress-fill" style="width:${s}%;background:${d.color};"></div></div>
+      </div>
+      <div class="d-pct" style="color:${d.color};">${s}%</div>
+    </div>`;
+  }).join('');
+
+  renderCL(morningItems,'morning-list');
+  renderCL(eveningItems,'evening-list');
+  updateTopBar();
+}
+
+function quickSave() {
+  const w=parseFloat(document.getElementById('q-weight').value);
+  const d=parseInt(document.getElementById('q-dhikr').value)||0;
+  if(w) addWeightEntry(w,todayStr());
+  if(d) { S.todayDhikr=d; }
+  save();
+  document.getElementById('q-weight').value='';
+  document.getElementById('q-dhikr').value='';
+  refreshHome();
+  // Haptic on iOS PWA
+  if(navigator.vibrate) navigator.vibrate(30);
+}
+
+// ═══════════════════════════════════════
+//  MUHASABA
+// ═══════════════════════════════════════
+let curMuhSec=0;
+function showMuhSection(idx, elOrNull, scroll) {
+  [0,1,2,3,4].forEach(i=>{
+    const el=document.getElementById('ms-'+i);
+    if(el) el.style.display=i===idx?'block':'none';
+  });
+  document.querySelectorAll('#muh-segment .seg-btn').forEach((b,i)=>{
+    b.classList.toggle('active',i===idx);
+  });
+  curMuhSec=idx;
+  if(idx===4) calcMuhScore();
+  if(scroll) document.getElementById('content-wrap').scrollTop=0;
+}
+
+function setRating(q,val,el) {
+  S.todayRatings[q]=val;
+  const cont=el.parentElement;
+  cont.querySelectorAll('.rating-btn').forEach((b,i)=>{
+    b.className='rating-btn';
+    if(i===val-1) b.classList.add('sel-'+val);
+  });
+  if(navigator.vibrate) navigator.vibrate(15);
+  save(); updateTopBar();
+}
+
+function restoreRatings() {
+  Object.keys(S.todayRatings).forEach(q=>{
+    const val=S.todayRatings[q];
+    const cont=document.getElementById(q+'-r');
+    if(!cont) return;
+    cont.querySelectorAll('.rating-btn').forEach((b,i)=>{
+      b.className='rating-btn';
+      if(i===val-1) b.classList.add('sel-'+val);
+    });
+  });
+}
+
+function calcMuhScore() {
+  const score=calcScore();
+  document.getElementById('muh-score-num').textContent=score;
+  let msg='';
+  if(score>=90) msg='<span style="color:var(--green);">🌟 ما شاء الله! يوم مبارك</span>';
+  else if(score>=70) msg='<span style="color:var(--gold);">✨ يوم جيد — استمر وزد</span>';
+  else if(score>=50) msg='<span style="color:var(--orange);">⚠️ مقبول — أنت تستحق أكثر</span>';
+  else msg='<span style="color:var(--red);">❗ غد أفضل بإذن الله</span>';
+  document.getElementById('muh-score-msg').innerHTML=msg;
+  const dom=[
+    {name:'الجسد',icon:'🫀',keys:['q1','q2','q3']},
+    {name:'العمل',icon:'📊',keys:['q4','q5','q6']},
+    {name:'الروح',icon:'🌙',keys:['q7','q8','q9']},
+    {name:'الأسرة',icon:'🏡',keys:['q10','q11','q12']},
+  ];
+  document.getElementById('muh-domain-g').innerHTML=dom.map(d=>{
+    const s=domainScore(d.keys);
+    return `<div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;">
+      <div>${d.icon}</div>
+      <div style="font-weight:900;color:var(--gold);font-size:18px;">${s}</div>
+      <div style="font-size:10px;color:var(--text-dim);">${d.name}</div>
+    </div>`;
+  }).join('');
+}
+
+function saveMuhasaba() {
+  const score=calcScore();
+  S.muhEntries=S.muhEntries.filter(e=>e.date!==todayStr());
+  S.muhEntries.push({
+    date:todayStr(), score,
+    ratings:{...S.todayRatings},
+    blessing:document.getElementById('muh-blessing').value,
+    tomorrow:document.getElementById('muh-tomorrow').value,
+    notes:document.getElementById('muh-notes').value,
+  });
+  S.streakDays=(S.streakDays||0)+1;
+  save();
+  if(navigator.vibrate) navigator.vibrate([50,30,50]);
+  alert('✅ أحسن الله إليك! تمت المحاسبة.');
+  showPage('home');
+}
+
+// ═══════════════════════════════════════
+//  HEALTH
+// ═══════════════════════════════════════
+function bmiVal(w,h) { return w/((h/100)**2); }
+function bmiLbl(b) {
+  if(b<18.5) return 'نقص الوزن';
+  if(b<25) return 'طبيعي ✅';
+  if(b<30) return 'زيادة وزن';
+  if(b<35) return 'سمنة I';
+  if(b<40) return 'سمنة II';
+  return 'سمنة III ⚠️';
+}
+function bmiPos(b) { return Math.min(100,Math.max(0,((b-15)/30)*100)); }
+
+function calcBMI() {
+  const w=parseFloat(document.getElementById('bmi-w').value)||135;
+  const h=parseFloat(document.getElementById('bmi-h').value)||165;
+  const b=bmiVal(w,h);
+  document.getElementById('bmi-val').textContent=b.toFixed(1);
+  document.getElementById('bmi-cat').textContent=bmiLbl(b);
+  document.getElementById('bmi-needle').style.left=bmiPos(b)+'%';
+  const tMin=(18.5*(h/100)**2).toFixed(0), tMax=(24.9*(h/100)**2).toFixed(0);
+  document.getElementById('bmi-target').textContent=`الوزن المستهدف: ${tMin}-${tMax} كجم`;
+}
+
+function addWeightEntry(w,d) {
+  S.weightLog=S.weightLog.filter(e=>e.d!==d);
+  S.weightLog.push({d,w});
+  S.weightLog.sort((a,b)=>a.d.localeCompare(b.d));
+}
+
+function addWeightLog() {
+  const w=parseFloat(document.getElementById('log-w').value);
+  const d=document.getElementById('log-d').value||todayStr();
+  if(!w){alert('أدخل الوزن');return;}
+  addWeightEntry(w,d);
+  save(); renderWeightList(); drawWeightChart(); refreshHome();
+  document.getElementById('log-w').value='';
+}
+
+function renderWeightList() {
+  const el=document.getElementById('weight-list'); if(!el) return;
+  if(!S.weightLog.length){el.innerHTML='<div class="text-dim text-sm text-center" style="padding:16px;">لا توجد سجلات</div>';return;}
+  el.innerHTML=[...S.weightLog].reverse().slice(0,6).map((e,i,arr)=>{
+    const prev=i<arr.length-1?arr[i+1]:null;
+    let delta='';
+    if(prev){const d=(e.w-prev.w).toFixed(1);delta=`<span style="font-size:11px;color:${d>0?'var(--red)':'var(--green)'}">${d>0?'▲':'▼'}${Math.abs(d)}</span>`;}
+    return `<div class="weight-entry"><span class="w-date">${e.d.slice(5)}</span><span class="w-val">${e.w}</span>${delta}</div>`;
+  }).join('');
+}
+
+let wChart=null;
+function drawWeightChart() {
+  const c=document.getElementById('w-chart'); if(!c) return;
+  const logs=S.weightLog.slice(-10);
+  if(wChart) wChart.destroy();
+  if(!logs.length) return;
+  wChart=new Chart(c,{
+    type:'line',
+    data:{
+      labels:logs.map(e=>e.d.slice(5)),
+      datasets:[{
+        data:logs.map(e=>e.w),
+        borderColor:'#c9a84c',
+        backgroundColor:'rgba(201,168,76,0.1)',
+        fill:true,tension:0.4,
+        pointRadius:4,pointBackgroundColor:'#c9a84c',
+      }]
+    },
+    options:{
+      responsive:true,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{ticks:{color:'#7a7d8a',font:{size:10}},grid:{color:'#2a3050'}},
+        y:{ticks:{color:'#7a7d8a',font:{size:10}},grid:{color:'#2a3050'}}
+      }
+    }
+  });
+}
+
+function refreshHealth() {
+  calcBMI();
+  document.getElementById('log-d').value=todayStr();
+  renderWeightList();
+  drawWeightChart();
+  const cur=S.weightLog.length?S.weightLog[S.weightLog.length-1].w:(S.settings.sw||135);
+  const start=S.settings.sw||135, target=S.settings.tw||70;
+  document.getElementById('plan-cur').textContent=cur+' كجم';
+  const pct=Math.round(Math.max(0,Math.min(100,((start-cur)/(start-target))*100)));
+  document.getElementById('plan-pct').textContent=pct+'%';
+  document.getElementById('plan-bar').style.width=pct+'%';
+}
+
+// Diet tabs
+function showDietTab(i,el) {
+  [0,1,2,3].forEach(j=>{const t=document.getElementById('dt-'+j);if(t)t.style.display=j===i?'block':'none';});
+  if(el&&el.parentElement) el.parentElement.querySelectorAll('.seg-btn').forEach((b,j)=>b.classList.toggle('active',j===i));
+}
+
+// ═══════════════════════════════════════
+//  SPIRIT
+// ═══════════════════════════════════════
+function updateDhikr() {
+  const v=parseInt(document.getElementById('dhikr-cnt').value)||0;
+  S.todayDhikr=v; save();
+  document.getElementById('dhikr-bar').style.width=Math.min(100,(v/1000)*100)+'%';
+}
+function updateBio() {
+  const p=parseInt(document.getElementById('bio-p').value)||0;
+  S.bioPgs=p; save();
+  const pct=Math.min(100,Math.round((p/300)*100));
+  document.getElementById('bio-pct').textContent=pct+'%';
+  document.getElementById('bio-bar').style.width=pct+'%';
+}
+function saveSpiritEntry() {
+  const t=document.getElementById('spirit-j').value.trim();
+  if(!t) return;
+  S.spiritEntries.unshift({d:todayStr(),text:t});
+  if(S.spiritEntries.length>20) S.spiritEntries=S.spiritEntries.slice(0,20);
+  save();
+  document.getElementById('spirit-j').value='';
+  renderSpiritList();
+}
+function renderSpiritList() {
+  const el=document.getElementById('spirit-list'); if(!el) return;
+  el.innerHTML=S.spiritEntries.slice(0,5).map(e=>`
+    <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:8px;">
+      <div class="text-xs text-dim mb-2">${e.d}</div>
+      <div style="font-family:'Amiri',serif;font-size:15px;line-height:1.8;">${e.text}</div>
+    </div>`).join('');
+}
+function refreshSpirit() {
+  document.getElementById('dhikr-cnt').value=S.todayDhikr||0;
+  document.getElementById('dhikr-bar').style.width=Math.min(100,((S.todayDhikr||0)/1000)*100)+'%';
+  document.getElementById('bio-p').value=S.bioPgs||0;
+  updateBio();
+  renderSpiritList();
+}
+
+// ═══════════════════════════════════════
+//  GOALS
+// ═══════════════════════════════════════
+const DB={'health':'badge-health','work':'badge-work','financial':'badge-financial','spirit':'badge-spirit','family':'badge-family'};
+const DL={'health':'صحة','work':'عمل','financial':'مال','spirit':'روح','family':'أسرة'};
+const DI={'health':'🫀','work':'📊','financial':'💰','spirit':'🌙','family':'🏡'};
+function renderGoals() {
+  const el=document.getElementById('goals-list'); if(!el) return;
+  el.innerHTML=S.goals.map(g=>`
+    <div class="goal-item">
+      <div class="goal-header">
+        <div class="goal-title">${DI[g.domain]} ${g.title}</div>
+        <span class="goal-badge ${DB[g.domain]}">${DL[g.domain]}</span>
+      </div>
+      <div class="text-xs text-dim mb-2">📅 ${g.deadline}  |  💬 ${g.why}</div>
+      <div class="flex items-center gap-2">
+        <div class="progress-wrap" style="flex:1;"><div class="progress-fill" style="width:${g.pct}%"></div></div>
+        <span class="font-bold text-gold text-xs">${g.pct}%</span>
+      </div>
+      <input type="range" min="0" max="100" value="${g.pct}" style="width:100%;margin-top:8px;accent-color:var(--gold);" oninput="setGoalPct(${g.id},this.value)">
+    </div>`).join('');
+}
+function setGoalPct(id,v) {
+  const g=S.goals.find(x=>x.id===id);
+  if(g){g.pct=parseInt(v);save();renderGoals();}
+}
+function addGoal() {
+  const t=document.getElementById('g-title').value.trim();
+  if(!t) return;
+  S.goals.push({id:Date.now(),title:t,domain:document.getElementById('g-domain').value,
+    deadline:document.getElementById('g-deadline').value,why:document.getElementById('g-why').value,pct:0});
+  save();
+  document.getElementById('g-title').value='';
+  document.getElementById('g-why').value='';
+  document.getElementById('add-g-form').style.display='none';
+  renderGoals();
+}
+
+// ═══════════════════════════════════════
+//  WORK
+// ═══════════════════════════════════════
+function savePortfolio() {
+  const v=parseFloat(document.getElementById('port-v').value)||0;
+  const n=document.getElementById('port-n').value;
+  S.portfolioLog=S.portfolioLog.filter(e=>e.d!==todayStr());
+  S.portfolioLog.push({d:todayStr(),v,n});
+  save();
+  document.getElementById('port-v').value='';
+  document.getElementById('port-n').value='';
+  alert('✅ تم تسجيل البورصة');
+}
+function renderProjTasks() {
+  ['saqi','taiba'].forEach(p=>{
+    const el=document.getElementById(p+'-t'); if(!el) return;
+    const tasks=S.tasks[p]||[];
+    el.innerHTML=tasks.map(t=>`
+      <div class="check-item${t.done?' done':''}" onclick="toggleTask('${p}',${t.id})">
+        <div class="check-box">${t.done?'✓':''}</div>
+        <div class="check-label">${t.title}</div>
+        <span class="pill" style="${priStyle(t.priority)}">${t.priority==='high'?'عالية':t.priority==='medium'?'متوسطة':'منخفضة'}</span>
+      </div>`).join('');
+  });
+}
+function priStyle(p) {
+  if(p==='high') return 'background:rgba(201,76,90,0.15);color:var(--red);border-color:var(--red);';
+  if(p==='medium') return 'background:rgba(201,168,76,0.15);color:var(--gold);border-color:var(--gold);';
+  return 'background:rgba(76,175,130,0.15);color:var(--green);border-color:var(--green);';
+}
+function toggleTask(p,id) {
+  const t=S.tasks[p].find(x=>x.id===id);
+  if(t){t.done=!t.done;save();renderProjTasks();}
+}
+function addProjectTask() {
+  const t=document.getElementById('new-t-title').value.trim();
+  if(!t) return;
+  const p=document.getElementById('new-t-proj').value;
+  S.tasks[p].push({id:Date.now(),title:t,done:false,priority:document.getElementById('new-t-pri').value});
+  save();
+  document.getElementById('new-t-title').value='';
+  renderProjTasks();
+  showProjTab(p==='saqi'?0:1,null);
+}
+function showProjTab(i,el) {
+  [0,1,2].forEach(j=>{const t=document.getElementById('pt-'+j);if(t)t.style.display=j===i?'block':'none';});
+  if(el&&el.parentElement) el.parentElement.querySelectorAll('.seg-btn').forEach((b,j)=>b.classList.toggle('active',j===i));
+}
+function refreshWork() { renderProjTasks(); }
+
+// ═══════════════════════════════════════
+//  FAMILY
+// ═══════════════════════════════════════
+function addFamMember() {
+  const n=document.getElementById('fam-name').value.trim();
+  if(!n) return;
+  S.famMembers.push({id:Date.now(),name:n,note:document.getElementById('fam-note').value});
+  save();
+  document.getElementById('fam-name').value='';
+  document.getElementById('fam-note').value='';
+  renderFam();
+}
+function renderFam() {
+  const el=document.getElementById('fam-list'); if(!el) return;
+  if(!S.famMembers.length){el.innerHTML='<div class="text-dim text-sm" style="padding:12px;">أضف أفراد لمتابعتهم</div>';return;}
+  el.innerHTML=S.famMembers.map(m=>`
+    <div class="flex items-center gap-2" style="padding:10px;background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;">
+      <div style="width:36px;height:36px;background:rgba(201,168,76,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">👤</div>
+      <div style="flex:1;min-width:0;">
+        <div class="font-bold text-sm">${m.name}</div>
+        <div class="text-xs text-dim">${m.note||''}</div>
+      </div>
+      <button class="btn btn-green btn-sm" onclick="markFam(${m.id})" style="padding:6px 10px;">✅</button>
+    </div>`).join('');
+}
+function markFam(id) {
+  const m=S.famMembers.find(x=>x.id===id);
+  if(m){m.last=todayStr();save();if(navigator.vibrate)navigator.vibrate(30);}
+}
+
+// ═══════════════════════════════════════
+//  SETTINGS
+// ═══════════════════════════════════════
+function saveSettings() {
+  S.settings.sw=parseFloat(document.getElementById('s-sw').value)||135;
+  S.settings.tw=parseFloat(document.getElementById('s-tw').value)||70;
+  S.settings.h =parseFloat(document.getElementById('s-h').value)||165;
+  save(); alert('✅ تم الحفظ');
+}
+function exportData() {
+  const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(b); a.download='mithaq_backup.json'; a.click();
+}
+function clearData() { localStorage.removeItem(SK); location.reload(); }
+
+// ═══════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════
+loadState();
+updateTopBar();
+refreshHome();
+setInterval(updateTopBar, 60000);
+</script>
+</body>
+</html>
